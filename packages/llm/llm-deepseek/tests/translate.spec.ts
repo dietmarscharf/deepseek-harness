@@ -86,6 +86,27 @@ describe('translate: reasoning', () => {
     ])
   })
 
+  it('opens a reasoning block for the `reasoning` field name (vLLM >= 0.27)', async () => {
+    const chunks = await collect(translate(feed(
+      { choices: [{ delta: { role: 'assistant', content: null, reasoning: '' } }] },
+      { choices: [{ delta: { content: null, reasoning: 'think' } }] },
+      { choices: [{ delta: { content: null, reasoning: 'ing' } }] },
+      { choices: [{ delta: { content: 'answer', reasoning: null } }] },
+      { choices: [{ delta: {}, finish_reason: 'stop' }] },
+      DONE,
+    )))
+    expect(chunks).toEqual([
+      { type: 'block-start', index: 0, blockType: 'reasoning' },
+      { type: 'reasoning-delta', index: 0, text: 'think' },
+      { type: 'reasoning-delta', index: 0, text: 'ing' },
+      { type: 'block-start', index: 1, blockType: 'text' },
+      { type: 'text-delta', index: 1, text: 'answer' },
+      { type: 'block-end', index: 0, block: { type: 'reasoning', text: 'thinking' } },
+      { type: 'block-end', index: 1, block: { type: 'text', text: 'answer' } },
+      { type: 'finish', reason: { kind: 'stop' } },
+    ])
+  })
+
   it('treats an entirely absent reasoning_content field as non-thinking', async () => {
     const chunks = await collect(translate(feed(
       { choices: [{ delta: { role: 'assistant', content: 'x' } }] },

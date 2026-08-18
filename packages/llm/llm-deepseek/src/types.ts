@@ -112,6 +112,13 @@ export interface WireDelta {
    * open a reasoning block); absent entirely in non-thinking mode.
    */
   reasoning_content?: string | null
+  /**
+   * Reasoning field names used by other OpenAI-compatible backends when this
+   * adapter points at them: vLLM >= 0.27 emits `reasoning`, some gateways
+   * emit `reasoning_text`. Read as fallbacks after `reasoning_content`.
+   */
+  reasoning?: string | null
+  reasoning_text?: string | null
   tool_calls?: WireToolCallDelta[]
 }
 

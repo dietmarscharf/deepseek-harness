@@ -128,8 +128,11 @@ export async function* translate(payloads: AsyncIterable<string>): AsyncGenerato
       const delta = choice.delta
 
       // Reasoning first: thinking mode interleaves it before text. The
-      // empty-string first chunk must not open a block.
-      const reasoning = delta?.reasoning_content
+      // empty-string first chunk must not open a block. Fall back to the
+      // field names other OpenAI-compatible backends use (vLLM >= 0.27:
+      // `reasoning`; some gateways: `reasoning_text`) so their thinking
+      // deltas stream as reasoning blocks instead of silence.
+      const reasoning = delta?.reasoning_content ?? delta?.reasoning ?? delta?.reasoning_text
       if (typeof reasoning === 'string' && reasoning.length > 0) {
         if (!reasoningBlock) {
           reasoningBlock = open('reasoning')
