@@ -102,6 +102,10 @@ Reasoning, text, and raw-string tool arguments are translated into harness chunk
 
 Generated tokens follow the request's logged reasoning effort and `maxTokens`; only loop-retained blocks affect later input.
 
+#### Reasoning delta aliases from OpenAI-compatible backends
+
+When the adapter points at an OpenAI-compatible backend rather than the DeepSeek API, the thinking delta may arrive under a different field name: vLLM ≥ 0.27 streams `delta.reasoning`, some gateways stream `delta.reasoning_text`. The translator accepts both as fallbacks after `reasoning_content` — the empty-first-chunk rule applies to whichever alias carries the delta ([agent note](../../../.agents/notes/implemented/bug-fix/2026-08-19-openai-compatible-reasoning-delta-aliases.md)).
+
 #### KV Cache effect
 
 Loop-retained response blocks append to the next request and preserve its earlier reusable prefix; dropped blocks have no later cache effect. Changing the provider or model selects a different cache domain.
